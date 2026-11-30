@@ -1,0 +1,88 @@
+# AIM335 — Build Provable Zero-Trust Agents with Automated Reasoning checks
+
+**Level:** 300 – Advanced
+**Type:** Workshop. Laptop required. 120 minutes. The app marks it Repeat.
+**Topic:** Artificial Intelligence
+**Event:** AWS re:Invent 2026, November 30 – December 4, Las Vegas
+**When:** Monday, November 30, 2026, 12:30 PM Pacific
+**Where:** MGM Grand, Level 3, Premier 313
+**Speakers:** Harshit Passi, Nafi Diallo
+
+From the app at 12:31 PM Pacific: seats are full, and walk-up seating is possible. The catalog also lists AIM335-R1 at 3:30 PM Pacific, Wynn/Encore, Level 1, Encore Ballroom 1.
+
+> Neurosymbolic AI pairs the language understanding of LLMs with the mathematical rigor of automated reasoning, enabling agent decisions that are provably correct, not just statistically likely. In this hands-on workshop, you'll take real-world business rules (e.g. insurance eligibility or financial compliance) and formalize them into Automated Reasoning policies that agents invoke at decision time. Starting from natural-language documents, you'll translate requirements into verifiable logic, then integrate your policies with agents built on Amazon Bedrock AgentCore, validating outputs at inference time. Leave able to build Automated Reasoning policies that guarantee correctness, where every decision is logically grounded, traceable, and auditable.
+
+The recording is not published. These notes are the public Automated Reasoning checks model the abstract describes.
+
+## Two jobs
+
+The model writes a response. Automated Reasoning checks decide whether that response follows a policy you already compiled.
+
+The check does not author the decision and it does not block it. A guardrail with an Automated Reasoning policy runs in detect mode. It returns findings. Your application serves the response, rewrites it, asks for the missing fact, or refuses to let the agent act. [Automated Reasoning checks](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-automated-reasoning-checks.html).
+
+The abstract's integration point is an agent on AgentCore, at inference, before the decision. The published path is a Bedrock guardrail on a finished response: `Converse`, `InvokeModel`, or a separate `ApplyGuardrail` call. A centrally enforced guardrail does not carry an Automated Reasoning policy. [Model inference](https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture-generative-ai/model-inference.html).
+
+## What you keep
+
+A source document goes in. A build workflow extracts variables, types, and rules, and writes a fidelity report that ties each rule back to the document. You edit the working draft. Tests check two different things: generated scenarios check the rules, and question-and-answer tests check the translation from English into those variables. A numbered version is immutable. The guardrail points at a version. Editing the draft does not change a check that is already attached.
+
+At runtime the service translates the prompt and the response into premises and claims, then a prover runs. The finding for that request is the audit record. It is not stored for you. `supportingRules` and `claimsTrueScenario` are the proof, and they last only if the application writes them down. The published pages do not give a retention period for a policy version.
+
+## What a result means
+
+Translation uses more than one foundation model. The confidence score is how many of those translations agreed. You set a threshold from 0.0 to 1.0. A translation at or above the threshold becomes a definitive finding. Disagreement below the threshold is also returned as `TRANSLATION_AMBIGUOUS`. A confidence of 1.0 means the models agreed. The published pages say to start from the default threshold and do not give that default as a number.
+
+The aggregated result is the worst finding. Worst to best: `TRANSLATION_AMBIGUOUS`, `IMPOSSIBLE`, `INVALID`, `SATISFIABLE`, `VALID`. [Concepts](https://docs.aws.amazon.com/bedrock/latest/userguide/automated-reasoning-checks-concepts.html).
+
+| Result | What it says | What you do |
+| --- | --- | --- |
+| `VALID` | The claims follow from the premises and the rules. | Serve it. Log `supportingRules` and `claimsTrueScenario`. Read `untranslatedPremises` and `untranslatedClaims`. |
+| `INVALID` | The claims contradict a rule. | Do not serve it. The finding names `contradictingRules`. |
+| `SATISFIABLE` | The claims are true in one assignment and false in another. | The two scenarios are the missing condition. Ask for it, or add it and check again. |
+| `IMPOSSIBLE` | The premises contradict each other, or the policy contradicts itself. | If the input is consistent, the conflict is in the rules. |
+| `TRANSLATION_AMBIGUOUS` | The models disagreed. Up to two interpretations. | Fix the variable descriptions before you lower the threshold. |
+| `TOO_COMPLEX` | The prover stopped. No rules and no scenario. | Shorten the input, split the policy, or drop non-linear arithmetic. |
+| `NO_TRANSLATIONS` | Some of the input mapped to no variable. | Add the variable, or keep that text away from this policy. |
+
+`VALID` covers the variables the translation captured. A sentence outside those variables is not proved. The homework example in the docs can come back valid when the policy has no variable for a fake doctor's note. The note shows up as an untranslated premise. Treat that as unproved.
+
+## Limits that do not move
+
+These are per account per supported Region, and the quota page marks them not adjustable. [Bedrock quotas](https://docs.aws.amazon.com/general/latest/gr/bedrock.html).
+
+| | Ceiling |
+| --- | --- |
+| Policies | 100 |
+| Rules in one policy | 500 |
+| Variables in one policy | 200 |
+| Types in one policy | 50 |
+| Values on one type | 50 |
+| Annotations | 10 |
+| Tests on one policy | 100 |
+| Versions of one policy | 1,000 |
+| Policies on one guardrail | 2 |
+| Source document | 5 MB, 50,000 characters, 122,880 tokens |
+| Policy builds at once, per policy | 2 |
+| Policy builds at once, per account | 5 |
+
+A document over the character limit is split, then merged into the policy. Images and tables count against the character budget. One policy should be one domain. More variables means a slower check. The pages do not give the added latency as a number.
+
+The check is generally available in N. Virginia, Ohio, Oregon, Ireland, Paris, Frankfurt, and Sydney. English (US) only. Creating a policy, testing it, and validating a response can run in another Region inside the same geography: a US request stays in the US, an EU request stays in the EU, and Sydney stays in Australia. You do not pick the Region.
+
+## Where the proof fails
+
+The check validates the text you send. Encoded or obfuscated text, even a fragment, can cause the whole submission to be skipped. It does not detect prompt injection, and it does not decide that a response is off topic. Content filters and topic policies are the other layers.
+
+It does not run on a stream. The response has to be complete before the prover sees it. An agent that calls a tool on the first tokens has already acted.
+
+Every validation request is billed, including `TRANSLATION_AMBIGUOUS` and `INVALID`. The price page has the rate. These notes do not copy it.
+
+Lowering the confidence threshold turns a disagreement into `VALID` or `INVALID`. The docs call that the wrong fix. The translation is the usual bug. The prover is usually right about the logic it was given. Change the variable description before you change the rule. [Troubleshoot a policy](https://docs.aws.amazon.com/bedrock/latest/userguide/address-failed-automated-reasoning-tests.html).
+
+## Read next
+
+1. [What Automated Reasoning checks do](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-automated-reasoning-checks.html)
+2. [Findings, confidence, and the result types](https://docs.aws.amazon.com/bedrock/latest/userguide/automated-reasoning-checks-concepts.html)
+3. [When a test result is the wrong one](https://docs.aws.amazon.com/bedrock/latest/userguide/address-failed-automated-reasoning-tests.html)
+4. [Quotas](https://docs.aws.amazon.com/general/latest/gr/bedrock.html)
+5. [Why a central guardrail cannot hold this policy](https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture-generative-ai/model-inference.html)
