@@ -36,6 +36,8 @@ Nine instance types, one instance per Dedicated Host. Specs are the [EC2 Mac pag
 
 The earlier question still stands under this: can 100 image pipelines run at once, and does a Mac host help an SRE whose fleet is not Macs.
 
+From the room, same morning: it is unknown whether Bank of America outsources the iOS build. Public sources say the consumer app is built inside the bank, with employees and contractors, not handed to one vendor. A 2022 Celent case study says the unified mobile app was created internally with proprietary technology. Bank of America iOS engineers describe shipping the consumer app. A 2026 Global Business Services posting in India is for an iOS developer who owns CI/CD and App Store releases and explains the work to offshore developers. Staffing firms also recruit contract iOS engineers onto Bank of America (a Charlotte one-year contract, job BACJP00224429, posted August 31, 2026). Vendor marketing pages claim a slice of mobile work. None of that names the build system. Your notes don't either. The SRE role you tracked is platform work, so the Mac hosts belong to whoever runs mobile CI, whether that fleet is in the bank's account or a vendor's.
+
 ## Two quotas, and they are not the same thing
 
 A pipeline is the saved definition. A build is one run of it. Image Builder counts them separately, per account, per Region. Both quotas are adjustable. Source: [EC2 Image Builder endpoints and quotas](https://docs.aws.amazon.com/general/latest/gr/imagebuilder.html).
