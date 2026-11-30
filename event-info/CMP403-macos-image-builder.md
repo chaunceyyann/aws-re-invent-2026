@@ -62,7 +62,7 @@ N. Virginia on-demand rates from the AWS price list:
 
 A one-hour AMI build on the M1 host still costs $15.60. The same hour on that Graviton instance costs $0.16. A host left up for a 730-hour month is about $475 for the M1 and about $898 for the M4, against about $119 for the Graviton instance. EBS is extra on both. These are not the same computer. The price gap is the cost of Apple hardware plus the license floor.
 
-The business case is the workload AL2023 cannot run. Xcode, `codesign`, notarization, the iOS Simulator, and an App Store build require Apple hardware and macOS. Apple's license is why the host exists. Graviton is arm64, and it is not Apple silicon. The Mac's advantage inside AWS, compared with a Mac mini in an office or a third-party Mac CI, is that the build stays in the VPC with the same IAM, EBS, CloudTrail, Systems Manager, and Image Builder as the rest of the estate. That matters when the company ships an Apple app or the build is not allowed to leave the account.
+The business case is the workload AL2023 cannot run. Xcode, `codesign`, notarization, the iOS Simulator, and an App Store build require Apple hardware and macOS. Apple's license is why the host exists. Graviton arm64 does not run the Apple toolchain. The Mac's advantage inside AWS, compared with a Mac mini in an office or a third-party Mac CI, is that the build stays in the VPC with the same IAM, EBS, CloudTrail, Systems Manager, and Image Builder as the rest of the estate. That matters when the company ships an Apple app or the build is not allowed to leave the account.
 
 Keep the service platform, the Linux golden image, the agent host, and the Kubernetes nodes on AL2023.
 
