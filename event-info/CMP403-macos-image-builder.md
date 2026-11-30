@@ -46,11 +46,29 @@ Image Builder will not allocate that host for you. The infrastructure configurat
 
 The Apple license allows up to two additional macOS copies in virtual machines on a Mac you already run. That is guest density on one host. It is not two Image Builder builds per host. Image Builder launches the EC2 Mac instance, and that instance is one per host.
 
+## Mac versus AL2023
+
+AL2023 is the fleet. A Mac host is a specialized build machine that happens to sit in the same account.
+
+The infra properties that matter for an SRE platform all sit with AL2023: shared tenancy, per-second billing with no daily floor, Spot, Auto Scaling, the ordinary Image Builder concurrent-build quota, and every Region. A Mac host is one Dedicated Host, one instance, a quota that starts at 0, no Spot, and a 24-hour minimum charge whether the build took an hour or a day. Savings Plans can take up to 44% off the host rate with a 3-year commitment. [Mac FAQ](https://aws.amazon.com/ec2/instance-types/mac/faqs/).
+
+N. Virginia on-demand rates from the AWS price list:
+
+| Machine | What you get | Rate | Floor for one allocation |
+| --- | --- | --- | --- |
+| `mac2` Dedicated Host | M1, 8 cores, 16 GB | $0.65 per host hour | $15.60 |
+| `mac-m4` Dedicated Host | M4, 10 cores, 24 GB | $1.23 per host hour | $29.52 |
+| `m7g.xlarge`, Linux, shared tenancy | 4 vCPU, 16 GiB | $0.1632 per hour | None. Stop it and the charge stops. |
+
+A one-hour AMI build on the M1 host still costs $15.60. The same hour on that Graviton instance costs $0.16. A host left up for a 730-hour month is about $475 for the M1 and about $898 for the M4, against about $119 for the Graviton instance. EBS is extra on both. These are not the same computer. The price gap is the cost of Apple hardware plus the license floor.
+
+The business case is the workload AL2023 cannot run. Xcode, `codesign`, notarization, the iOS Simulator, and an App Store build require Apple hardware and macOS. Apple's license is why the host exists. Graviton is arm64, and it is not Apple silicon. The Mac's advantage inside AWS, compared with a Mac mini in an office or a third-party Mac CI, is that the build stays in the VPC with the same IAM, EBS, CloudTrail, Systems Manager, and Image Builder as the rest of the estate. That matters when the company ships an Apple app or the build is not allowed to leave the account.
+
+Keep the service platform, the Linux golden image, the agent host, and the Kubernetes nodes on AL2023.
+
 ## When this is worth it
 
-EC2 Mac is the build and test fleet for software that only runs on Apple hardware: Xcode, iOS and macOS signing, notarization, a Mac golden image, MDM enrollment, TCC prompts. Image Builder for macOS is the pipeline for that AMI, in the Regions where the Mac instance type exists. You pay for host time, 24 hours minimum per allocation, and Image Builder itself adds no fee. [macOS in Image Builder](https://aws.amazon.com/blogs/aws/ec2-image-builder-now-supports-building-and-testing-macos-images/).
-
-A Linux or Windows service fleet does not get faster, cheaper, or safer by adding Mac hosts. Those builds already fit in the 100 concurrent-build quota on ordinary instances, with no Dedicated Host and no 24-hour floor. The Mac path is a separate pool: request the host quota for the family you will actually launch, keep the host for the day, and run sequential AMI builds on it. One hundred parallel Mac pipelines is one hundred host-days.
+Image Builder for macOS adds no fee on top of the host. It is available in the Regions where the Mac instance type exists. Request the host quota for the family you will launch, keep that host for the day, and run the AMI builds on it one after another. One hundred parallel Mac pipelines is one hundred host-days. [macOS in Image Builder](https://aws.amazon.com/blogs/aws/ec2-image-builder-now-supports-building-and-testing-macos-images/).
 
 ## The other friction the abstract names
 
