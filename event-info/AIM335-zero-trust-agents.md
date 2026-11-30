@@ -24,9 +24,43 @@ The abstract's integration point is an agent on AgentCore, at inference, before 
 
 ## What you keep
 
-A source document goes in. A build workflow extracts variables, types, and rules, and writes a fidelity report that ties each rule back to the document. You edit the working draft. Tests check two different things: generated scenarios check the rules, and question-and-answer tests check the translation from English into those variables. A numbered version is immutable. The guardrail points at a version. Editing the draft does not change a check that is already attached.
+A source document goes in. A build workflow extracts variables, types, and rules, and writes a fidelity report that ties each rule back to the document. You edit the working draft. A numbered version is immutable. The guardrail points at a version. Editing the draft does not change a check that is already attached.
 
 At runtime the service translates the prompt and the response into premises and claims, then a prover runs. The finding for that request is the audit record. It is not stored for you. `supportingRules` and `claimsTrueScenario` are the proof, and they last only if the application writes them down. The published pages do not give a retention period for a policy version.
+
+## Proof and testing
+
+Prompted from the session, about 12:42 PM Pacific: how proof and testing work for Automated Reasoning.
+
+### Where the proof starts and stops
+
+Every check has two steps, and only the second one is mathematical proof.
+
+1. **Translate (probabilistic).** Multiple foundation models independently turn the prompt (`premises`) and response (`claims`) into formal logic over the policy's variables (`BOOL`, `INT`, `NUMBER`, or custom enums). Agreement across those models sets the `confidence` score (0.0 to 1.0).
+2. **Validate (deterministic).** An SMT solver checks the translated logic against the policy's SMT-LIB rules (`=>`, `and`, `or`, `not`, `=`, `<`, `>`, `<=`, `>=`). If the translation is right, the solver's verdict is mathematically sound.
+
+The proof artifact is inside the finding:
+
+- `VALID` proves the claims follow from the premises and policy with no counterexample; it returns `supportingRules` (rule IDs and policy version ARN) and `claimsTrueScenario`.
+- `INVALID` returns `contradictingRules` showing which rules the claims violate.
+- `SATISFIABLE` returns both `claimsTrueScenario` and `claimsFalseScenario`; the difference between them is the unstated condition.
+
+Two things sit outside that proof. First, anything not captured by a policy variable lands in `untranslatedPremises` or `untranslatedClaims` and is not proved. Second, the solver proves against the compiled rules, not the raw PDF. Grounding rules back to the source document is the **fidelity report**, generated automatically at build time with `coverage` and `accuracy` scores (0.0 to 1.0) and line-numbered atomic statements tied to each rule and variable. [Concepts](https://docs.aws.amazon.com/bedrock/latest/userguide/automated-reasoning-checks-concepts.html).
+
+### Two layers of testing
+
+Because translation and proving fail in different ways, testing splits into two steps, run in this order. [Test an Automated Reasoning policy](https://docs.aws.amazon.com/bedrock/latest/userguide/test-automated-reasoning-policy.html).
+
+| Test type | What it tests | How it runs |
+| --- | --- | --- |
+| Generated scenarios | Rule correctness, with no English translation in the loop. | `StartAutomatedReasoningPolicyBuildWorkflow` (`GENERATE_POLICY_SCENARIOS`), then `GetAutomatedReasoningPolicyNextScenario`. Surfaces logically possible variable assignments, most likely-to-be-wrong first (console can toggle **Show SMT-LIB**). |
+| QnA tests | End-to-end natural-language translation plus rule validation. | `CreateAutomatedReasoningPolicyTestCase` with optional `queryContent`, required `guardContent`, `expectedAggregatedFindingsResult`, and optional `confidenceThreshold`. |
+
+For generated scenarios, an SME marks realistic assignments thumbs up (saved as a `SATISFIABLE` test) or thumbs down with natural-language feedback explaining why the assignment should be impossible. Applying those annotations runs a build workflow that proposes rule changes for review.
+
+Once rules pass scenario review, add QnA tests covering valid, invalid, and boundary phrasings (for example, checking that "2 years" maps to `tenureMonths = 24`). Execute one or all tests against a build workflow with `StartAutomatedReasoningPolicyTestWorkflow` and read findings via `GetAutomatedReasoningPolicyTestResult` or `ListAutomatedReasoningPolicyTestResults`. A test passes when the expected result matches the aggregated (worst-severity) actual result. Hard cap: 100 tests per policy.
+
+When a test fails, check `translation` first. Wrong variable values or `TRANSLATION_AMBIGUOUS` mean the variable descriptions need units, synonyms, or boundary rules. Edit policy rules only after confirming the translation is right. [Troubleshoot a policy](https://docs.aws.amazon.com/bedrock/latest/userguide/address-failed-automated-reasoning-tests.html).
 
 ## What a result means
 
@@ -83,6 +117,7 @@ Lowering the confidence threshold turns a disagreement into `VALID` or `INVALID`
 
 1. [What Automated Reasoning checks do](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-automated-reasoning-checks.html)
 2. [Findings, confidence, and the result types](https://docs.aws.amazon.com/bedrock/latest/userguide/automated-reasoning-checks-concepts.html)
-3. [When a test result is the wrong one](https://docs.aws.amazon.com/bedrock/latest/userguide/address-failed-automated-reasoning-tests.html)
-4. [Quotas](https://docs.aws.amazon.com/general/latest/gr/bedrock.html)
-5. [Why a central guardrail cannot hold this policy](https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture-generative-ai/model-inference.html)
+3. [Test an Automated Reasoning policy](https://docs.aws.amazon.com/bedrock/latest/userguide/test-automated-reasoning-policy.html)
+4. [When a test result is the wrong one](https://docs.aws.amazon.com/bedrock/latest/userguide/address-failed-automated-reasoning-tests.html)
+5. [Quotas](https://docs.aws.amazon.com/general/latest/gr/bedrock.html)
+6. [Why a central guardrail cannot hold this policy](https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture-generative-ai/model-inference.html)
