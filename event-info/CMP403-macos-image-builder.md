@@ -64,6 +64,22 @@ A one-hour AMI build on the M1 host still costs $15.60. The same hour on that Gr
 
 The business case is the workload AL2023 cannot run. Xcode, `codesign`, notarization, the iOS Simulator, and an App Store build require Apple hardware and macOS. Apple's license is why the host exists. Graviton arm64 does not run the Apple toolchain. The Mac's advantage inside AWS, compared with a Mac mini in an office or a third-party Mac CI, is that the build stays in the VPC with the same IAM, EBS, CloudTrail, Systems Manager, and Image Builder as the rest of the estate. That matters when the company ships an Apple app or the build is not allowed to leave the account.
 
+## Workloads that have to be macOS
+
+These are the jobs that need Apple hardware and macOS. Everything else in a normal SRE estate runs on AL2023.
+
+| Workload | Why it has to be a Mac |
+| --- | --- |
+| Compile an iOS, iPadOS, watchOS, tvOS, visionOS, or Mac app | Xcode and the Apple SDKs run on macOS. [Xcode](https://developer.apple.com/xcode/) |
+| Sign that app, notarize it, and staple the ticket | `codesign`, `notarytool`, and `stapler` ship with Xcode. Gatekeeper and the App Store check that ticket. [Notarizing macOS software](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution) |
+| Run the iOS Simulator, or an XCTest that needs it | The simulator is part of Xcode on the Mac. |
+| Build or test the Mac itself | A golden macOS image, TCC prompts, SIP, MDM enrollment, a remote-desktop agent, or any vendor agent that is a macOS binary. This is the CMP403 agenda. |
+| A CI job whose product is one of the rows above | React Native, Flutter, and Electron can be edited anywhere. The step that produces the signed iOS or Mac binary is the Mac step. |
+
+A command-line tool compiled for `darwin/arm64` from Linux, with no Apple frameworks and no Gatekeeper signature, does not need a Mac. The moment it links an Apple SDK or has to pass notarization, it does.
+
+Android builds, containers, services, Linux AMIs, web apps, and Kubernetes nodes do not need a Mac.
+
 Keep the service platform, the Linux golden image, the agent host, and the Kubernetes nodes on AL2023.
 
 ## When this is worth it
