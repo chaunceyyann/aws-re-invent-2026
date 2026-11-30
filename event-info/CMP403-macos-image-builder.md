@@ -12,7 +12,29 @@ From the app on Monday, November 30, 2026, at 9:49 AM Pacific: the seat was rese
 
 > Automating macOS in the cloud brings challenges Linux and Windows don't. Going from a fresh EC2 Mac instance to a production-ready fleet means clearing non-obvious hurdles: building AMIs with EC2 Image Builder and Packer, pre-approving TCC permissions, bootstrapping Systems Manager, and working with Apple's security model. In this interactive chalk talk, we'll walk through the real friction points teams hit: image pipelines, the TCC dialog problem, remote access, MDM enrollment, and fleet provisioning. Bring your toughest macOS automation questions; most of the session is open Q&A.
 
-The talk is not published. These notes are the public Image Builder and EC2 Mac limits the abstract's scaling question runs into. The question for this note: can 100 image pipelines run at once, and does that help an SRE whose fleet is not Macs.
+The recording is not published. From the room on Monday, November 30, 2026, about 10:04 AM Pacific: the 400-level point was iOS builds on EC2, so iOS app testing runs this way, and there are 9 instance types.
+
+## From the room
+
+iOS build and test is the workload. [EC2 Mac](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-mac-instances.html) is for developing, building, testing, and signing apps for iPhone, iPad, Mac, Vision Pro, Apple Watch, Apple TV, and Safari. On the host that means Xcode: compile, `codesign`, notarize, and the iOS Simulator. A physical iPhone is still a device in a lab. Camera, Bluetooth, cellular, and on-device push are not one of these nine hosts.
+
+Nine instance types, one instance per Dedicated Host. Specs are the [EC2 Mac page](https://aws.amazon.com/ec2/instance-types/mac/). N. Virginia on-demand host rates are the AWS Dedicated Host price list. Every allocation has the 24-hour floor.
+
+| Instance | Chip | CPU cores | Memory | N. Virginia host rate | 24-hour floor |
+| --- | --- | --- | --- | --- | --- |
+| `mac1.metal` | Intel Core i7 | 6 | 32 GB | $1.083 | $25.99 |
+| `mac2.metal` | M1 | 8 | 16 GB | $0.65 | $15.60 |
+| `mac2-m2.metal` | M2 | 8 | 24 GB | $0.878 | $21.07 |
+| `mac2-m2pro.metal` | M2 Pro | 12 | 32 GB | $1.56 | $37.44 |
+| `mac2-m1ultra.metal` | M1 Ultra | 20 | 128 GB | $5.00 | $120.00 |
+| `mac-m4.metal` | M4 | 10 | 24 GB | $1.23 | $29.52 |
+| `mac-m4pro.metal` | M4 Pro | 14 | 48 GB | $1.97 | $47.28 |
+| `mac-m4max.metal` | M4 Max | 16 | 128 GB | $6.25 | $150.00 |
+| `mac-m3ultra.metal` | M3 Ultra | 28 | 256 GB | $12.50 | $300.00 |
+
+`mac1.metal` is the Intel host. The other eight are Apple silicon, which is the hardware current iOS device builds target. Not every type is in every Region, and each family's running-host quota still starts at 0.
+
+The earlier question still stands under this: can 100 image pipelines run at once, and does a Mac host help an SRE whose fleet is not Macs.
 
 ## Two quotas, and they are not the same thing
 
