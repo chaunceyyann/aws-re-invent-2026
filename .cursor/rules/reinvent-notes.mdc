@@ -1,0 +1,53 @@
+---
+description: How to research and file AWS re:Invent 2026 notes in this repo
+alwaysApply: true
+---
+
+# re:Invent 2026 research rules
+
+This repo is the notebook for AWS re:Invent 2026 (November 30 – December 4, Las Vegas). Notes live in git. The style reference is `event-info/AIM452-long-running-agents.md`. Match it.
+
+## What gets written down
+
+File a note when the user names a session, pastes an abstract, photo, transcript, or voice memo, or when a launch or limit changes how they would build something. Keep their reactions and follow-ups, and label those lines as theirs.
+
+A session nobody asked about stays out. A generic topic list stays out.
+
+## One note per session
+
+Path: `event-info/{CODE}-{short-kebab-slug}.md`
+
+Open the file with:
+
+- `# {CODE} — {official title}`
+- Level, and the event line (AWS re:Invent 2026, November 30 – December 4, Las Vegas)
+- The official abstract as a blockquote
+- One sentence on source status. If the talk is not published, say the notes are the public model the abstract describes.
+
+Then:
+
+- Lead with the mechanism. Name each product and the job it does.
+- Put comparisons in tables. Include the numbers the source gives: timeouts, sizes, retention, instance types, prices.
+- Say what survives a stop, a restart, a new session, and a delete.
+- Name the expensive or silent failure mode.
+- Close with `## Read next`: primary docs and announcement posts, in the order a person should open them.
+
+Link the note from `README.md` under Sessions.
+
+A running interest list, when the user keeps one, lives in `event-info/poi.md` as short items. It is not a session note.
+
+## Evidence
+
+Every technical claim traces to an official doc, an announcement, a session page, or something the user saw. Link it.
+
+Quote the abstract. Paraphrase everything else.
+
+When a number is not in the source, leave the gap. The talk's content is only what the user attended or what AWS has published.
+
+## Filing
+
+Update the existing file when the new material is the same session. Start a new file for a different session, or for a launch that is not a session.
+
+Commit on a `cursor/` branch and open a pull request. Commit messages are one sentence in sentence case.
+
+Rules in this file change when the user changes them. Edit this file in the same change.
