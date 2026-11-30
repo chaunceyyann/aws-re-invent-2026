@@ -53,7 +53,7 @@ Distribution is a third cap. One distribution configuration can copy an AMI to 5
 
 ## macOS spends the cap on Dedicated Hosts
 
-The concurrent-build quota is shared by Linux, Windows, and macOS. A macOS build cannot use a normal instance. Each EC2 Mac instance is one bare-metal instance on its own Dedicated Host, and the host is the thing you pay for. The instance has no separate charge. The host has a 24-hour minimum allocation, then it can be released. [EC2 Mac instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-mac-instances.html), [Mac FAQ](https://aws.amazon.com/ec2/instance-types/mac/faqs/).
+The concurrent-build quota is shared by Linux, Windows, and macOS. A macOS build cannot use a normal instance. Each EC2 Mac instance is one bare-metal instance on its own Dedicated Host, and the host is the thing you pay for. The instance has no separate charge. Billing is per second, with a 24-hour minimum allocation, because of the Apple macOS license. You cannot release the host before those 24 hours. A one-hour build does not end the charge. Stopping the instance starts a scrub of the Mac's internal SSD. Metering pauses while the host is in `pending` for that scrub, up to 4.5 hours on Apple silicon, and you cannot launch again until the scrub finishes. When the host is available again, billing resumes until the 24 hours are up and you release it. A second build on that same allocation does not add a second 24-hour floor. [Mac FAQ](https://aws.amazon.com/ec2/instance-types/mac/faqs/), [Stop a Mac instance](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/mac-instance-stop.html).
 
 One hundred macOS builds at once means one hundred Mac Dedicated Hosts allocated in that Region, for at least 24 hours each, even when the AMI build itself finishes in a couple of hours. The default quota for every Mac host family is 0, and it is adjustable: `Running Dedicated mac1 Hosts`, `mac2`, `mac2-m2`, `mac2-m2pro`, `mac2-m1ultra`, `mac-m4`, `mac-m4pro`, `mac-m4max`, `mac-m3ultra`. [EC2 instance type quotas](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-instance-quotas.html).
 
@@ -74,7 +74,7 @@ The Apple license allows up to two additional macOS copies in virtual machines o
 
 AL2023 is the fleet. A Mac host is a specialized build machine that happens to sit in the same account.
 
-The infra properties that matter for an SRE platform all sit with AL2023: shared tenancy, per-second billing with no daily floor, Spot, Auto Scaling, the ordinary Image Builder concurrent-build quota, and every Region. A Mac host is one Dedicated Host, one instance, a quota that starts at 0, no Spot, and a 24-hour minimum charge whether the build took an hour or a day. Savings Plans can take up to 44% off the host rate with a 3-year commitment. [Mac FAQ](https://aws.amazon.com/ec2/instance-types/mac/faqs/).
+The infra properties that matter for an SRE platform all sit with AL2023: shared tenancy, per-second billing with no daily floor, Spot, Auto Scaling, the ordinary Image Builder concurrent-build quota, and every Region. A Mac host is one Dedicated Host, one instance, a quota that starts at 0, no Spot, and a 24-hour minimum allocation whether the build took an hour or a day. Savings Plans can take up to 44% off the host rate with a 3-year commitment. [Mac FAQ](https://aws.amazon.com/ec2/instance-types/mac/faqs/).
 
 N. Virginia on-demand rates from the AWS price list:
 
