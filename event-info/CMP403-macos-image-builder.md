@@ -81,6 +81,50 @@ The vCPU quota is also per account per Region. On-Demand usage is counted in vCP
 
 The AZ failure is a different error. `InsufficientInstanceCapacity` means that Availability Zone has no free On-Demand capacity for the instance type. It is not the account quota. Another account requesting that same type in that same AZ gets the same error. `VcpuLimitExceeded` is the account quota. Image Builder still avoids the AZ error by listing more than one instance type, and by launching in a subnet whose AZ has capacity. A single subnet pins the AZ. [Troubleshoot launch](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/troubleshooting-launch.html).
 
+## Spread the build subnets
+
+From the room, about 11:29 AM Pacific: how many Availability Zones are there, and how does the Terraform put workloads in different ones. A Region has at least three. N. Virginia has six (`use1-az1` through `use1-az6`). Ohio has three. Oregon has four. N. California has three, and newer accounts see two. The count is the Region's, and an account can see fewer when a zone is constrained. [Regions](https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions.html), [Availability Zones](https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-availability-zones.html).
+
+The letter name is not the physical zone. For accounts created before November 2025, `us-east-1a` in one account can be a different building from `us-east-1a` in another. Accounts created from November 2025 share that mapping, so every new account's `us-east-1a` is the same place. The AZ ID (`use1-az1`) is the same place in every account. Assign the build by AZ ID.
+
+Image Builder takes one `subnetId`. That subnet is one AZ, and the `instanceTypes` list only changes the type inside it. A pipeline does not try the next subnet when the AZ is short. The module creates a build subnet in each AZ the account can use, hashes the account ID onto the AZ ID list, and points the infrastructure configuration at that subnet. A failed build retries with the next subnet on the list.
+
+```hcl
+data "aws_availability_zones" "region" {
+  state = "available"
+  filter {
+    name   = "zone-type"
+    values = ["availability-zone"]
+  }
+}
+
+data "aws_caller_identity" "current" {}
+
+locals {
+  az_count    = length(data.aws_availability_zones.region.zone_ids)
+  az_index    = parseint(substr(md5(data.aws_caller_identity.current.account_id), 0, 8), 16) % local.az_count
+  build_az    = data.aws_availability_zones.region.names[local.az_index]
+  build_az_id = data.aws_availability_zones.region.zone_ids[local.az_index]
+}
+
+resource "aws_subnet" "build" {
+  for_each          = toset(data.aws_availability_zones.region.names)
+  vpc_id            = aws_vpc.build.id
+  availability_zone = each.value
+  cidr_block        = cidrsubnet(aws_vpc.build.cidr_block, 4, index(data.aws_availability_zones.region.names, each.value))
+}
+
+resource "aws_imagebuilder_infrastructure_configuration" "build" {
+  name                  = "workload-build"
+  instance_profile_name = aws_iam_instance_profile.builder.name
+  instance_types        = ["m7i.large", "m6i.large", "m7a.large"]
+  subnet_id             = aws_subnet.build[local.build_az].id
+  security_group_ids    = [aws_security_group.build.id]
+}
+```
+
+In N. Virginia that hash puts about one sixth of the workload accounts in each physical zone. The subnet still needs the outbound path the build uses today, a NAT gateway or VPC endpoints. Local Zones are filtered out by `zone-type`.
+
 One hundred macOS builds at once means one hundred Mac Dedicated Hosts allocated in that Region, for at least 24 hours each, even when the AMI build itself finishes in a couple of hours. The default quota for every Mac host family is 0, and it is adjustable: `Running Dedicated mac1 Hosts`, `mac2`, `mac2-m2`, `mac2-m2pro`, `mac2-m1ultra`, `mac-m4`, `mac-m4pro`, `mac-m4max`, `mac-m3ultra`. [EC2 instance type quotas](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-instance-quotas.html).
 
 Image Builder will not allocate that host for you. The infrastructure configuration has to set tenancy to `host`, and the instance type has to be one the host supports. Auto-placement can pick an already allocated host. A host id pins the build to one machine. A second pipeline pointed at that same host still tries to launch, and the launch fails while the host is `pending`. [Infrastructure configuration](https://docs.aws.amazon.com/imagebuilder/latest/userguide/create-infra-config.html).
