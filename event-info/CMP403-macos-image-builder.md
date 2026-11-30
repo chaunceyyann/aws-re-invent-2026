@@ -47,9 +47,9 @@ A pipeline is the saved definition. A build is one run of it. Image Builder coun
 | Quota | Default | What 100 means |
 | --- | --- | --- |
 | Image pipelines | 75 | One hundred pipeline objects is over the default. `CreateImagePipeline` fails with `ServiceQuotaExceededException` until the quota is raised. |
-| Concurrent builds | 100 | One hundred builds in progress is the default ceiling. The 101st build in that Region hits the same quota error. |
+| Concurrent builds | 100 | One hundred builds in progress is the default ceiling for this account in this Region. The 101st hits the same quota error. Another account has its own 100. The same account in another Region has another 100. Linux, Windows, and macOS share the one count. |
 
-So 100 pipelines running together is the concurrent-build cap, and it is allowed on a default account. One hundred pipeline definitions is not, until you raise the pipeline quota. A pipeline with no schedule only runs when you call `StartImagePipelineExecution`. That call creates the image resource and queues that build. It does not raise the concurrent-build cap. [StartImagePipelineExecution](https://docs.aws.amazon.com/imagebuilder/latest/APIReference/API_StartImagePipelineExecution.html).
+So 100 pipelines running together is the concurrent-build cap for one account in one Region, and it is allowed on a default account. One hundred pipeline definitions is not, until you raise the pipeline quota. A pipeline with no schedule only runs when you call `StartImagePipelineExecution`. That call creates the image resource and queues that build. It does not raise the concurrent-build cap. [StartImagePipelineExecution](https://docs.aws.amazon.com/imagebuilder/latest/APIReference/API_StartImagePipelineExecution.html).
 
 Distribution is a third cap. One distribution configuration can copy an AMI to 50 target accounts at once, also adjustable.
 
