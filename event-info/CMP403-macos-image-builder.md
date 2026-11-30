@@ -112,7 +112,9 @@ Image Builder for macOS adds no fee on top of the host. It is available in the R
 
 ## The other friction the abstract names
 
-TCC dialogs block unattended setup. Changing the TCC database without a person at the screen requires System Integrity Protection to be off. EC2 Mac exposes SIP configuration through the API. Systems Manager and a remote desktop agent such as DCV belong in the AMI, because a fresh macOS AMI has neither. [DCV on EC2 Mac](https://aws.amazon.com/blogs/desktop-and-application-streaming/enabling-remote-macos-development-with-amazon-ec2-mac-and-amazon-dcv/).
+TCC is Transparency, Consent, and Control. It is the macOS prompt that asks a person before an app may use the camera, microphone, screen recording, accessibility, full disk, contacts, or similar. The record of those answers lives in a TCC database. On a laptop someone clicks Allow. On an EC2 Mac image build nobody is there, so the dialog stops the pipeline.
+
+Writing that database directly, with no person at the screen, requires System Integrity Protection to be off. EC2 Mac exposes SIP configuration through the API. An MDM privacy profile can pre-approve many of the same permissions, which is why the session pairs TCC with MDM enrollment. Systems Manager and a remote desktop agent such as DCV belong in the AMI, because a fresh macOS AMI has neither. [DCV on EC2 Mac](https://aws.amazon.com/blogs/desktop-and-application-streaming/enabling-remote-macos-development-with-amazon-ec2-mac-and-amazon-dcv/).
 
 A published fleet that does this at scale is Cognition's Devin macOS hosts: one Dedicated Host per Mac, 24-hour minimum, and two guest VMs per host under the Apple license, across six Regions. That is session density on a standing fleet, not 100 Image Builder pipelines. [Cognition on EC2 Mac](https://aws.amazon.com/blogs/architecture/ai-coding-agents-on-amazon-ec2-mac-how-cognition-scales-devin-for-macos/).
 
