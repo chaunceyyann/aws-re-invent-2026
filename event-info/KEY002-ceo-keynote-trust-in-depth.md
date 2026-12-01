@@ -94,6 +94,29 @@ User note, about 10:57 AM Pacific: **AWS Context**, **Amazon Ergo**, **AWS Green
   - **Agents (Gated Preview):** Sensorless, read-only discovery of AI agents across **AWS, Azure, and GCP** (including shadow agents outside AWS Agent Registry), recording model, framework, tools, and identity — paired with new **AWS WAF** LLM/MCP/A2A endpoint discovery and AI Security managed rules.
 - **Work vs. personal fit:** At work (especially SRE / image-building / CI pipelines), **Continuum for software supply chain** guards build environments against fast agent-installed malicious packages, **Continuum for code vulnerabilities** eliminates unreachable scanner noise via sandbox proof, and **Continuum for agents** inventories shadow agents across clouds; for personal projects, design-doc threat modeling + verified fix PRs give AppSec coverage without a dedicated security team. [AWS News Blog (Dec 1)](https://aws.amazon.com/blogs/aws/aws-is-making-a-higher-standard-of-security-possible/), [Continuum GA (Oct 22)](https://aws.amazon.com/blogs/aws/aws-continuum-for-code-vulnerabilities-is-now-generally-available/).
 
+## Missing from the keynote: AI vs. human watermarking (artwork & code)
+
+User note, about 10:59 AM Pacific: hoped to see AI-vs-human contribution watermarking for both **coding** and **artwork creation**, did not see it from AWS, and is considering building something in-house.
+
+### What AWS actually has today (and why it falls short)
+
+- **Media only, narrow coverage:** Bedrock embeds **invisible pixel watermarks + C2PA Content Credentials** on legacy image/video models (`Titan Image Generator G1`, `Nova Canvas`, `Nova Reel`) and **audio watermarks** on `Amazon Nova 2 Sonic` and `Nova 2.5 Sonic`. However, **Nova Canvas reached end of life on September 30, 2026**, and Bedrock's Watermark Detection API remains in public preview in `us-east-1` and `us-west-2` only (JPG/PNG up to 18 MB). [Watermarking in Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/watermarking.html), [Nova Canvas EOL](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-canvas.html).
+- **No code watermarking on Bedrock:** None of Bedrock's text/coding models (including Amazon Ergo) apply a code watermark. Bedrock's own docs state that a watermark does not prove who created or edited content, and a missing watermark does not prove human authorship.
+
+### What frontier labs do (artwork vs. code)
+
+- **Artwork / media uses two layers together:**
+  1. **C2PA Content Credentials** (cryptographically signed X.509 manifest inside the file container) — interoperable across OpenAI, Adobe, Google, and AWS; records model, platform, and **chained human edits**. *Silent failure mode:* standard image libraries like Pillow discard the JUMBF container on save without warning. [AWS Builder Center](https://builder.aws.com/content/3J2QIlumF63nkqwxf5RVdcPp52x/bedrock-signs-your-ai-images-pillow-unsigns-them).
+  2. **Invisible media watermarks** (e.g., **Google DeepMind SynthID**, which **OpenAI also adopted** alongside C2PA for ChatGPT/Codex/API images) — survives crops, compression, and screenshots that strip C2PA metadata, but only gives a probabilistic "AI signal present" bit, not a human-vs-AI edit ratio. [OpenAI Content Provenance](https://openai.com/index/advancing-content-provenance/).
+- **Code has no reliable invisible watermark:** Statistical token watermarks break immediately under formatters (`prettier`, `gofmt`, `black`), variable renames, refactoring, or short diffs because code syntax has low entropy.
+
+### What you can build yourself
+
+| Domain | Layer 1: AI vs. human attribution | Layer 2: Tamper-evidence & survival |
+| --- | --- | --- |
+| **Artwork creation** | Sign **C2PA manifests** at every handoff using open-source `c2patool` / `c2pa-rs` / `c2pa-python` backed by an **AWS KMS** or **ACM Private CA** X.509 cert: tag AI-generated base assets (`trainedAlgorithmicMedia` + model ID), then append signed ingredient/edit assertions when a human edits/composites in Photoshop or your export pipeline. | Keep pixel watermarks (provider SynthID or open-source robust watermarking) **and** store perceptual hashes (`pHash`) + signed manifests in **DynamoDB + S3 Object Lock** so screenshots/re-encodes that strip C2PA still map back to the original chain of custody. Never save assets through Pillow/ImageMagick without preserving or re-signing the C2PA manifest. |
+| **Coding** | Track **line-level AI vs. human provenance** in Git Notes (`refs/notes/ai`) via open-standard **`git-ai`** (works across Cursor, Claude Code, Copilot, Windsurf) plus standardized commit trailers (`Generated-by`, `Co-authored-by`, `Assisted-by`, human `Signed-off-by`). | Sign commits (Git SSH/GPG) and attach signed **in-toto / SLSA** attestations (via AWS KMS / Signer) binding the exact diff hash, agent session/CloudWatch trace ID, and human approver. *Caveat:* cryptographic signatures prove **who declared what for this exact diff**, not whether someone copied code out-of-band from a personal browser tab — pair with sanctioned enterprise coding tools/gateways. |
+
 ## Read next
 
 1. [Trust in Depth: Giving agents more autonomy without losing control](https://aws.amazon.com/blogs/machine-learning/trust-in-depth-giving-agents-more-autonomy-without-losing-control/) (Shawn Bice, AWS Machine Learning Blog, Oct 15, 2026)
