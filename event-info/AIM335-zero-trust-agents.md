@@ -113,6 +113,22 @@ Every validation request is billed, including `TRANSLATION_AMBIGUOUS` and `INVAL
 
 Lowering the confidence threshold turns a disagreement into `VALID` or `INVALID`. The docs call that the wrong fix. The translation is the usual bug. The prover is usually right about the logic it was given. Change the variable description before you change the rule. [Troubleshoot a policy](https://docs.aws.amazon.com/bedrock/latest/userguide/address-failed-automated-reasoning-tests.html).
 
+## How this maps to code review
+
+Follow-up, about 8:40 PM Pacific: if Automated Reasoning checks fit an underwriting ruleset, what does automated reasoning look like for code review.
+
+Bedrock Automated Reasoning checks are **not** built to review source code directly. They only model typed variables (`BOOL`, `INT`, `NUMBER`, enums) extracted from English prose; the docs explicitly warn against using them for raw string inspection or character-level checks that deterministic code handles better. [Concepts](https://docs.aws.amazon.com/bedrock/latest/userguide/automated-reasoning-checks-concepts.html).
+
+In a software delivery pipeline, the work splits into three distinct layers:
+
+| Review job | Tooling shape | Why |
+| --- | --- | --- |
+| Syntax, style, secrets, known vulnerability patterns | Linters, SAST, compiler/type checks, Bedrock Guardrails code modality | Deterministic rules or pattern/safety filters over raw code tokens. |
+| Change-management / merge-policy decisions (natural-language PR review or release compliance Q&A) | Bedrock Automated Reasoning checks (or OPA/Cedar when inputs are already structured JSON) | Same shape as underwriting: typed facts (`touchesProdIAM`, `securityApproved`, `changeFreezeActive`) checked against compliance rules. |
+| Deep correctness, concurrency, and distributed-systems bugs | **Project C2** (announced November 30, 2026, limited customer access) | Pairs AI agents with formal theorem provers (such as Lean) to prove code implementation matches inferred intent across all event orderings. |
+
+On November 30, 2026, AWS announced **Project Code Confidence (Project C2)** for automated code reasoning. Instead of matching prose against a static business ruleset, Project C2 reads code and docs to model system intent, attempts to build a formal proof (e.g., in Lean) that the implementation matches intent across all interleavings, loops to refine intent vs. real bugs on mismatches, generates a runnable reproduction test in the real codebase to verify each bug, rates severity, and can propose and prove a fix. AWS reported finding 800+ bugs across 22 open-source projects (including Linux `fsync` retry data-loss bugs, Raft lease-revocation TOCTOU bugs, and Rust thread-safety bugs) and applies it internally to Aurora, DynamoDB, and EBS. [Project C2](https://www.aboutamazon.com/news/aws/aws-project-c2-finds-bugs-ai-models-miss).
+
 ## Read next
 
 1. [What Automated Reasoning checks do](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-automated-reasoning-checks.html)
@@ -121,3 +137,4 @@ Lowering the confidence threshold turns a disagreement into `VALID` or `INVALID`
 4. [When a test result is the wrong one](https://docs.aws.amazon.com/bedrock/latest/userguide/address-failed-automated-reasoning-tests.html)
 5. [Quotas](https://docs.aws.amazon.com/general/latest/gr/bedrock.html)
 6. [Why a central guardrail cannot hold this policy](https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture-generative-ai/model-inference.html)
+7. [Project C2: AWS automated code reasoning announcement (Nov 30, 2026)](https://www.aboutamazon.com/news/aws/aws-project-c2-finds-bugs-ai-models-miss)
