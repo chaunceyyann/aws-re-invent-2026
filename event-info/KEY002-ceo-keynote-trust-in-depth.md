@@ -51,9 +51,56 @@ AWS's published walkthrough shows why single-step permissions are not enough:
 
 - **AIM2216** — *Trust in Depth: Giving agents more freedom without losing control* (Tuesday, December 1, 2026, 3:00 PM Pacific; breakout, not livestreamed, replay expected later).
 
+## Top 4 launches to track (work & personal projects)
+
+User note, about 10:57 AM Pacific: **AWS Context**, **Amazon Ergo**, **AWS Greenlight**, and **AWS Continuum** stood out as the four best announcements for both work and personal projects.
+
+| Launch | Status (Dec 1, 2026) | Job it does | Headline numbers & Regions |
+| --- | --- | --- | --- |
+| **AWS Context** | **GA** (Ontologies, Snowflake/Databricks, Glue lineage in preview; Context for code early 2027) | Builds a shared **context graph** over existing data/docs so agents agree on terms, formulas, and rules via MCP tools. | **Free** graph creation & storage for supported AWS data services. GA in `us-east-1`, `us-west-2`, `eu-west-1`. |
+| **Amazon Ergo** | **GA** on Bedrock + open weights (Turbo mode in limited preview) | Fast, low-cost frontier open-weights MoE model for software engineering and long-horizon agentic tasks. | **1.1T total / 55B active**, **1M context / 128K output**, **400+ tok/s** (Turbo: 2,200 tok/s on Trainium3SR), **$1/M input, $0.03/M cached, $3/M output**. US & Global cross-Region inference (not China). |
+| **AWS Greenlight** | **Preview** | Automated-reasoning governance service: drafts & verifies agent rules, then enforces them deterministically outside the agent. | Kiro power + **Claude Code & Codex plugins**; deploys to **AgentCore Gateway** and **Strands Box**. 7 Regions (`us-east-1`, `us-east-2`, `us-west-2`, `eu-central-1`, `eu-west-1`, `eu-north-1`, `ap-southeast-2`). Pricing/GA TBD. |
+| **AWS Continuum** | Code vulns & threat modeling **GA**; software supply chain **Preview**; threats & agents **Gated Preview** | Autonomous multi-model security across the SDLC: validates exploitability in a sandbox, blocks bad packages, discovers shadow agents, opens tested PR fixes. | Shares findings with Security Hub; **Continuum for agents** scans AWS, Azure, and GCP with read-only sensorless discovery. |
+
+### 1. AWS Context — shared context graph for agents
+
+- **Mechanism:** Connects to data where it already lives (Glue Data Catalog, S3, S3 Tables, Redshift, Aurora, RDS, DynamoDB, Athena, SharePoint, Google Drive, Confluence, Salesforce) and maps business definitions, calculations, and policies into a queryable graph. Agents call it through **MCP tools** (AgentCore, AWS Quick, Strands, Claude Code, Kiro).
+- **Governance & compounding learning:** Agents inherit existing **IAM permissions**, and every answer traces back to its certified source. Curation policies with human review gate graph updates. When an analyst or agent resolves an ambiguity (e.g., two plant IDs mapping to the same part), the fix updates the graph for every other agent.
+- **Pricing & limits:** No extra charge to create and store context graphs for eligible first-party AWS services (Aurora, RDS, DynamoDB, Athena, Redshift, S3 Tables). Currently GA in only 3 Regions (`us-east-1`, `us-west-2`, `eu-west-1`). **Context for code** is not live yet (coming early 2027).
+- **Work vs. personal fit:** At work, stops SRE/ops/finance agents from returning conflicting metrics across tables without breaking IAM isolation; for personal projects, free graph storage on AWS data stores + MCP gives coding/personal agents structured project context without building a custom RAG pipeline. [What's New](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-context-is-now-generally-available/), [About Amazon](https://www.aboutamazon.com/news/aws/aws-context-launches-free-context-graph-creation).
+
+### 2. Amazon Ergo — fast, low-cost open-weights agentic model
+
+- **Mechanism:** Open-weights MoE transformer (**1.1T total / 55B active parameters**, **1M token context**, **128K max output**) co-designed with **Trainium3** for software engineering and multi-step agent loops. Runs day-one on **vLLM / SGLang**, fine-tunes on **SageMaker AI**, and works with **Claude Code, Codex, OpenCode, and Kiro**.
+- **Speed, cost, & benchmarks:** Over **400 output tok/s** on Bedrock at **$1/M input**, **$0.03/M cached input**, and **$3/M output** (Turbo mode on Trainium3SR reaches **2,200 tok/s**, limited preview, pricing TBD). Public benchmarks: DeepSWE `74.2%`, FrontierSWE v2 `31.5%`, Terminal-Bench 4.0 `46.2%`, AutomationBench-AA `70.0`. On Amazon's held-out AI SWE evals, averaged 14.3 min and $1.41/task (50% faster / 10% cheaper than Kimi K3.1 Pro; 3.5× faster at 1/10th cost vs. Opus 5.5).
+- **Enterprise posture:** On Bedrock, runs on Nitro with zero data retention, zero operator access, no training on customer prompts/outputs, and AWS IP indemnity on GA outputs. US cross-Region inference keeps data inside `us-east-1`, `us-east-2`, `us-west-1`, and `us-west-2`.
+- **Work vs. personal fit:** At work, $0.03/M cached input + ZDR + IP indemnity + Bedrock smart routing makes high-step SRE/CI agents affordable, and open weights allow self-hosting or domain fine-tuning; for personal projects, 400+ tok/s with a 1M context window at $1/$3 is a high-speed daily driver for coding agents. [Introducing Amazon Ergo](https://www.aboutamazon.com/amazon-ergo), [What's New](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-ergo-open-weight-foundation-model-amazon-bedrock/).
+
+### 3. AWS Greenlight — provable guardrails enforced outside the agent
+
+- **Mechanism:** Operationalizes Trust in Depth's **Scope** and **Bound** layers. Drafts deterministic rules from procedures/regulations, infers unwritten rules from agent traces, starts each agent from a safe default (only approved tools and network access), and uses **automated reasoning** to detect rule gaps, conflicts, and privilege-escalation access combinations before activation.
+- **Enforcement & developer flow:** Approved policies deploy to **Bedrock AgentCore Gateway** and **Strands Box**, enforcing every action deterministically outside the model even if the agent is buggy or prompt-injected. Available in preview as a **Kiro power** and **Claude Code / Codex plugins** in 7 Regions (`us-east-1`, `us-east-2`, `us-west-2`, `eu-central-1`, `eu-west-1`, `eu-north-1`, `ap-southeast-2`).
+- **Limits / silent failure modes:** Enforces only actions routed through the enforcement engine. Proves adherence to the *modeled* rules, not whether the agent's business answer is smart — e.g., a rule blocking refunds over $200 will miss two $150 refunds on the same order unless per-order aggregation is explicitly modeled. Multi-agent delegated authority proofs remain an open hard problem. Pricing and GA date are not published yet.
+- **Work vs. personal fit:** At work, directly bridges regulated compliance/SRE guardrails into machine-checked policies instead of prompt wishes; for personal projects, the Claude Code / Codex / Kiro integration with Strands Box lets autonomous coding agents run locally without risking unintended file or cloud mutations. [What's New](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-greenlight-preview/), [AWS News Blog](https://aws.amazon.com/blogs/aws/aws-builds-for-more-ambitious-agents/).
+
+### 4. AWS Continuum — autonomous, exploit-verified security across the SDLC
+
+- **Mechanism:** Multi-model security service building a context graph of your code repos + AWS environment (Config, network reachability, blast radius). Treats generated fixes as hypotheses — attempts to exploit the vulnerability in an isolated sandbox to verify both reachability and the patch before opening a PR (human still approves/merges). Shares findings natively with **AWS Security Hub**.
+- **December 1 expansions:**
+  - **Threat modeling (GA):** Reviews design docs and source code early so architecture risks are caught before prod.
+  - **Code vulnerabilities in OpenAI Daybreak (GA):** Brings findings + proof-of-concept evidence straight into Codex for tested PR fixes.
+  - **Software supply chain (Preview):** Checks package installs across build environments and CI/CD pipelines, blocking malicious packages before they enter builds (backed by 195,000+ AWS-contributed OpenSSF malicious package reports).
+  - **Threats (Gated Preview):** Investigates GuardDuty alerts with environment context and runs pre-authorized containment (e.g., isolating an EC2 instance or ending a session).
+  - **Agents (Gated Preview):** Sensorless, read-only discovery of AI agents across **AWS, Azure, and GCP** (including shadow agents outside AWS Agent Registry), recording model, framework, tools, and identity — paired with new **AWS WAF** LLM/MCP/A2A endpoint discovery and AI Security managed rules.
+- **Work vs. personal fit:** At work (especially SRE / image-building / CI pipelines), **Continuum for software supply chain** guards build environments against fast agent-installed malicious packages, **Continuum for code vulnerabilities** eliminates unreachable scanner noise via sandbox proof, and **Continuum for agents** inventories shadow agents across clouds; for personal projects, design-doc threat modeling + verified fix PRs give AppSec coverage without a dedicated security team. [AWS News Blog (Dec 1)](https://aws.amazon.com/blogs/aws/aws-is-making-a-higher-standard-of-security-possible/), [Continuum GA (Oct 22)](https://aws.amazon.com/blogs/aws/aws-continuum-for-code-vulnerabilities-is-now-generally-available/).
+
 ## Read next
 
 1. [Trust in Depth: Giving agents more autonomy without losing control](https://aws.amazon.com/blogs/machine-learning/trust-in-depth-giving-agents-more-autonomy-without-losing-control/) (Shawn Bice, AWS Machine Learning Blog, Oct 15, 2026)
-2. [KEY001 — Developer Keynote: 10 principles for building with agents](./KEY001-developer-keynote-10-principles.md) (see Principle `08`: *Trust the boundaries, not the agents*)
-3. [AIM335 — Build Provable Zero-Trust Agents with Automated Reasoning checks](./AIM335-zero-trust-agents.md)
-4. [AWS is making a higher standard of security possible](https://aws.amazon.com/blogs/aws/aws-is-making-a-higher-standard-of-security-possible/) (Dr. Matt Wood, AWS News Blog, Dec 1, 2026 — Continuum for agents, supply chain, threats, and threat modeling)
+2. [AWS builds for more ambitious agents](https://aws.amazon.com/blogs/aws/aws-builds-for-more-ambitious-agents/) (AWS News Blog, Dec 1, 2026 — Amazon Ergo, AWS Greenlight, Bedrock smart routing)
+3. [Introducing Amazon Ergo](https://www.aboutamazon.com/amazon-ergo) (Amazon Frontier Model Research, Dec 1, 2026)
+4. [AWS Context is now generally available](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-context-is-now-generally-available/) and [AWS Context free graph creation](https://www.aboutamazon.com/news/aws/aws-context-launches-free-context-graph-creation) (Dec 1, 2026)
+5. [AWS Greenlight (Preview)](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-greenlight-preview/) (Dec 1, 2026)
+6. [AWS is making a higher standard of security possible](https://aws.amazon.com/blogs/aws/aws-is-making-a-higher-standard-of-security-possible/) (Dr. Matt Wood, AWS News Blog, Dec 1, 2026 — Continuum expansions & AWS Assurance)
+7. [KEY001 — Developer Keynote: 10 principles for building with agents](./KEY001-developer-keynote-10-principles.md)
+8. [AIM335 — Build Provable Zero-Trust Agents with Automated Reasoning checks](./AIM335-zero-trust-agents.md)
