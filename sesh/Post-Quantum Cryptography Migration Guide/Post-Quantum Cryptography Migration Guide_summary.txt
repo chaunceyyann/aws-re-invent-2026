@@ -1,0 +1,89 @@
+Post-Quantum Cryptography Migration Guide
+December 04, 2026
+
+Overview
+
+This meeting outlines the strategic frameworks and technical implementation required for transitioning to post-quantum cryptography (PQC) to mitigate security and regulatory risks.
+
+PQC Risks
+Rashir defined the primary security threats as data confidentiality (the "harvest now, decrypt later" vector), authenticity/integrity of digital signatures, and regulatory compliance mandates. He noted that organizations must prepare for a transition from guidance to mandates, specifically citing U.S. federal civilian agency requirements to maintain prioritized inventories and migration plans.
+
+Key Risk Categories:
+*   Data and Confidentiality: Protecting against future decryption of intercepted traffic.
+*   Authenticity: Updating authentication systems to prevent compromised identity verification.
+*   Regulatory: Addressing mandates from bodies like NIST and the White House to modernize before deadlines such as 2027 or 2030.
+
+Migration Frameworks
+Rashir introduced a four-pillar framework consisting of Strategic Response, Internal Response, Visibility/Metrics, and IT Collaboration. To achieve "crypto agility," he recommended decoupling cryptographic dependencies from source code by using centralized libraries like AWS LibCrypto.
+
+Technical Implementation Strategies:
+*   Cryptographic Telemetry: Monitoring endpoints for protocol versions, such as distinguishing between TLS 1.2 and TLS 1.3.
+*   Workload Prioritization: Categorizing workloads into those managed by external vendors, vendor workloads with uncertain plans, and internally owned custom stacks.
+*   Agility Tactics: Implementing consistent CI/CD pipelines, version control for incremental releases, and automated key rotation.
+
+DXC Implementation
+The DXC representative shared their experience building DXC Crypto Resilience (DCR), a cryptographic system of record designed to manage the lifecycle of assets through a continuous cycle of discovery, prioritization, remediation, and verification.
+
+Technical Architecture & Tools:
+*   Data Sources: Integration with AWS Certificate Manager (ACM), AWS Private CA, CloudTrail, Config, and Inspector, alongside Microsoft ADCS, EDR toolsets, and ServiceNow CMDB.
+*   Orchestration: Utilizing AWS Lambda for orchestration and an Amazon Aurora SQL database for storage.
+*   AI Capabilities: Using Amazon Bedrock to power an AI assistant for querying inventory status.
+*   Remediation Workflow: A demonstrated use case involved replacing a non-compliant 1,024-bit RSA key with a compliant certificate via an automated request/approval process involving "Four Eyes" control.
+
+How can organizations effectively integrate these automated cycles into legacy environments that lack modern API support?
+
+Outline
+
+Understanding Post-Quantum Cryptography
+
+- Speaker 1 defines post-quantum cryptography as a global response to the threat posed by future quantum computers capable of compromising current algorithms like RSA and elliptic curves.
+- The security risks are categorized into data confidentiality, specifically the "harvest now, decrypt later" threat, and the authenticity/integrity of internet digital signatures.
+- Regulatory and compliance risks are identified as a major driver for business leaders and boards due to emerging migration mandates from organizations worldwide.
+
+Post-Quantum Migration Frameworks
+
+- AWS provides a four-pillar framework consisting of strategic response, internal response, visibility/metrics, and IT collaboration.
+- Successful strategic response requires securing sponsorship from senior leadership and the board, alongside dedicated funding and resource allocation.
+- Organizations should appoint a single-threaded leader or center of excellence to manage the migration across various business lines like security, engineering, and compliance.
+
+Effective Tooling Strategies
+
+- Critical tooling capabilities include cryptographic telemetry for visibility across endpoints and dynamic cryptographic inventory to satisfy regulatory audits.
+- Transformation tooling is necessary for application refactoring and code changes to remediate vulnerabilities once they are discovered.
+- The goal is to achieve cryptographic discoverability across service endpoints, certificate infrastructure, identity management, and authentication systems.
+
+Workload Prioritization Methods
+
+- Speaker 1 recommends a top-down approach that maps cryptographic dependencies to specific business lines and critical workloads.
+- Workloads can be categorized into those managed by external vendors (like AWS), vendor workloads with uncertain transition plans, and internally owned workloads.
+- For internally owned applications, companies must decide whether to modernize systems in place or offload them to specialized vendors.
+
+Achieving Cryptographic Agility
+
+- Crypto agility aims to make future transitions easier by decoupling cryptographic dependencies from source code through centralized libraries like AWS Libcrypto.
+- Standardizing deployment through consistent CI/CD pipelines ensures that all applications undergo proper checks without missing bad cryptography in production.
+- Practical implementation includes supporting incremental release/rollback capabilities and automating manual processes such as key rotation and certificate reviews.
+
+DXC Technology Case Study Overview
+
+- Speaker 2 from DXC Technology discusses their perspective as both a partner and "customer zero" when tackling post-quantum resilience challenges globally.
+- Business leaders face significant "noise" from rapid news cycles regarding quantum threats being influenced by developments in AI capability.
+- DXC focuses on solving macro problems rather than niche ones by addressing converging issues like exploding asset volumes and shrinking certificate lifespans.
+
+The CARE Framework Implementation
+
+- DXC adopted the CARE framework—Discovery, Prioritize, Remediate, Verify—to establish a continuous cycle of cryptographic management.
+- The process incorporates risk scoring based on business impact rather than just expiration dates to ensure limited resources are used effectively.
+- DXC's approach integrates with existing vulnerability management programs rather than treating post-quantum migration as a one-off project level activity.
+
+Building an Integrated Solution Architecture
+
+- DXC built its "Crypto Resilience" system using various AWS services including ACM for discovery, Lambda for orchestration, and Aurora SQL for data storage.  	 Integration with ServiceNow CMDB allows for enrichment of assets with business context such as application ownership and revenue impact analysis via CloudTrail logs  The architecture enables both fully autonomous deployments for low-risk items and human-in-the-loop "four eyes" approvals for sensitive changes via Microsoft ADCS connections *.
+
+DCR Product Demo Results
+
+- The demo showcased how the DCR system identifies risky certificates that violate policies set for minimum RSA key sizes or specific post-quantum algorithm requirements (e_g., MLKM or MLDSA).  	 A complete remediation flow was demonstrated where an expired or weak certificate was renewed via Microsoft ADCS and deployed back to an on-premises application  The system uses Amazon Bedrock to power an AI assistant that helps users understand why an item is considered risky based on tenant settings *.
+
+Lessons Learned And Roadmap Forward
+
+- Key lessons learned include starting with robust discovery early to avoid scrambling later and leveraging cloud native capabilities like AWS To fast track implementation  Future roadmap items involve broadening discovery sources to include Tanium, Kubernetes containers, Dyanatrace, enderpoint scans, while improving automated risk scoring  Effective PQC strategies require approaching migration as an ongoing program with top-level board visibility

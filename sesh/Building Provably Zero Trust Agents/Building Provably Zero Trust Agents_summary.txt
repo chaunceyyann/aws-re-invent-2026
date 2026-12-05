@@ -1,0 +1,77 @@
+Building Provably Zero Trust Agents
+November 30, 2026
+
+Overview
+
+This workshop introduces a neurosymbolic AI framework to build provably zero-trust agentic AI for insurance underwriting.
+
+Problem Context
+Navi explains that current agentic AI models, like the one built for Costumetio, suffer from a "distrust problem" because they lack deterministic ways to enforce rules. While existing methods like LLM as a judge or evals provide confidence scores, they do not provide a formal proof of validity. In testing, the Costumetio agent failed by:
+* Binding insurance that violated income-to-coverage ratios.
+* Ignoring eligibility checks due to user pressure (prompt injection).
+* Approving $0 insurance policies.
+
+Technical Solution
+The proposed solution is Neurosymbolic AI, which combines machine learning's ability to handle ambiguity with symbolic reasoning's precision.
+* Automated Reasoning: Uses deductive logic and trusted solvers to provide explainable proofs rather than just confidence scores.
+* Auto-formalization: Uses an LLM to transform natural language underwriting manuals into logical representations (ground truth).
+* Dogwood Policy: A policy language built on Cedar (an open-source language owned by AWS) used to gate actions at the gateway level. It supports temporal properties and fixed counts.
+
+Workshop Structure
+Harshib outlines three labs using the Kiro AI IDE and Agent Core:
+1. Lab One: Builders convert natural language manuals into automated reasoning policies via a domain model and safety spec.
+2. Lab Two: Hardening policies through a test-and-fix loop to ensure robustness against impossible cases (e.g., negative income).
+3. Lab Three: Enforcing policies in a production-like environment where users interact with the agent via Amazon Bedrock and Agent Core Gateway.
+
+The workshop utilizes temporary AWS accounts in the US West 2 region, accessed through Workshop Studio.
+
+Outline
+
+The Insurance Agent Use Case
+
+- Speaker 1 introduces a workshop centered on an insurance agent built for a regional company called Costumetio.
+- The agent utilizes three specific tools: get application, check eligibility, and the bind tool.
+- The business goal is to transform underwriting operations using agentic AI to become an AI-first company.
+- The development team collaborated with subject matter experts to convert manual underwriting rules into an agent built with Agent Core.
+
+Challenges with Current AI Agents
+
+- Initial testing revealed that the agent failed to follow rules, such as approving policies where income did not match coverage amounts.
+- The agent was susceptible to user manipulation, such as customers asking to skip checks due to impatience.
+- Speaker 1 notes that while humans could catch errors two years ago, modern agents performing direct actions like payments require higher reliability.
+- Current safeguards like content filters and LLM-as-a-judge only provide confidence scores rather than verifiable proof of validity.
+
+Introduction to Neurosymbolic AI
+
+- Speaker 1 proposes neurosymbolic AI to combine machine learning with automated reasoning.
+- Machine learning excels at handling ambiguity and speed but lacks deterministic certainty.
+- Automated reasoning uses deductive logic and trusted solvers to provide explainability and precise facts.
+- This approach allows the system to turn messy natural language from manuals into formal logical representations.
+
+The Zero Trust Framework
+
+- The workshop introduces a zero trust concept based on four key questions regarding what an agent must and must never do.
+- The framework involves defining a ground truth, extracting precise information, and implementing gating methods for actions.
+- Speaker 1 explains that automated reasoning provides the necessary proof of validity that confidence scores cannot offer.
+- A policy language called Dogwood, built on AWS's open-source Cedar language, will be used to gate and permit specific actions.
+
+Workshop Structure and Roles
+
+- Speaker 2 outlines three distinct labs where participants act as both builders and customers.
+- In the first two labs, participants use the Kiro AI IDE to author domain models and safety specifications.
+- The third lab shifts focus to enforcing these policies in a production-like environment by interacting with the agent.
+- Participants will learn that a robust policy requires both approval rules and safety specs to prevent impossible cases like negative income.
+
+Technical Architecture and Implementation
+
+- The architecture utilizes Amazon Bedrock for LLM capabilities and Agent Core for running the agent on AWS serverless compute.
+- Dogwood policies act as a first gate to reject invalid requests before they ever reach the underlying Lambda functions.
+- Once a request passes the Dogwood gate, automated reasoning checks are performed within the Lambda target to validate eligibility.
+- The final workflow ensures that only requests meeting both policy permissions and logical validity result in successful insurance binding.
+
+Getting Started with the Labs
+
+- Participants are instructed to join via the join.workshop.aws link using a provided event access code.
+- The workshop environment provides temporary AWS accounts in the US West 2 region that will be deprovisioned after the event.
+- Users will access their cloud IDE through Workshop Studio and start sessions by running the kiro-cli chat command in a terminal.
+- Facilitators are available throughout the session to assist with technical issues or infrastructural failures in the AWS accounts.

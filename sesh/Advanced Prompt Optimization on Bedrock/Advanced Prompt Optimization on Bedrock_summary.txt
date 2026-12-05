@@ -1,0 +1,73 @@
+Advanced Prompt Optimization on Bedrock
+November 30, 2026
+
+Overview
+
+Amazon Bedrock team members Josh Bush Safari and his colleague presented a technical talk on Advanced Prompt Optimization (APO) to assist users with migrating to newer models without disrupting production workloads.
+
+Core Functionality
+The APO tool is an agentic, asynchronous process that optimizes prompt templates by running them against target models (up to five, including the baseline) to compare outputs "apples-to-apples." It operates via an API or console in 14 regions, and users provide their own data samples and scoring mechanisms.
+
+Key Features:
+* Optimization Loop: An agentic loop that runs inferences, scores them using selected evaluation methods, analyzes the results, and recursively rewrites prompts to improve performance.
+* ing's constraints: Users can enable prompt shortening to reduce token count while maintaining score quality. They can also use tags to exclude or specifically optimize certain text segments like legal disclaimers.
+* Metrics provided: The outputs include before/after scores, input/output token lengths, latency (time to first token), and cost per request estimates.
+
+Evaluation Methods
+APO supports three primary evaluation flavors:
+* Steering Criteria: Uses natural language instructions (eg., true/false professionalism) up to five criteria for high-level requirements.
+* LLM as a Judge: A user-defined rubric based on a model acting as a judge. If no rubric is a provided, it uses a balanced default LLM judge.
+* Custom Lambda: A custom code function that compares model responses against ground truth via AWS Lambda. This is the most complex but allows for statistical analysis or third-party APIs.
+
+Technical Considerations & Open Questions:
+* Can APO be used for multi-agent workloads? While currently optimized for single calls, the ability to add persistent prompts and tools next week will launch alongside support for sub-agents and traces.
+* Is there a way to build an integration with Terraform? (Follow up required).
+ Does it support reasoning level configuration for specific models during optimization? (Coming soon). Note: The presentation focus was on prompt engineering rather than Intelligent Routing.*
+
+Action Items
+
+- Follow up with the attendee on whether APO has a Terraform provider for testing model switches in an infrastructure-as-code pipeline.
+- Follow up on whether MCP tooling is available to initiate APO workflows through Claude.
+
+Outline
+
+The Challenges of Model Switching
+
+- Josh Bush Safari and a senior solutions architect from the Amazon Bedrock team introduce the topic of advanced prompt optimization.
+- Moving to newer models can disrupt workloads due to changes in tone, length, format, cost per request, and latency.
+- Public benchmarks often fail to reflect how new models perform on specific business data or within specific budget constraints.
+- The speakers identify scoring as the most difficult pillar when attempting to switch models safely and effectively.
+
+Introducing Advanced Prompt Optimization
+
+- Advanced Prompt Optimization (APO) on Bedrock serves two purposes: migrating to new models and improving existing prompt performance.
+- Users provide prompt templates, an evaluation sample set, a scoring method, and up to five different models for comparison.
+- APO runs an asynchronous agentic loop that analyzes outputs and recursively rewrites prompts until an optimized version is achieved.
+- The tool provides "before and after" scores and does not charge extra for using APO beyond standard model inference costs.
+
+Three Evaluation Scoring Methods
+
+- Steering criteria allows users to use natural language to define requirements like conciseness or professionalism.
+- LLM as a judge uses selected judge models and custom rubrics to create more objective scoring for accuracy.
+- Custom Lambda functions allow developers to use code-based evaluations against ground truth data for maximum precision.
+- Using steering criteria too strictly can lead to overfitting, which may cause the model to prioritize tone over actual accuracy.
+
+Technical Implementation and Inputs
+
+- An APO input file can contain up to 10 prompt templates, each with its own evaluation method and optimization configuration.
+- Each job supports roughly 20 to 50 samples per template as a recommended sweet spot for effective tuning.
+- APO supports multimodal inputs including images and PDFs as part of the evaluation process.
+- Users can utilize tags like "exclude" or "optimize" within a prompt template to control which specific sections are modified during the loop.
+
+Analyzing Performance Metrics
+
+- The APO console displays detailed metrics such as input/output token lengths, latency, time to first token, and compression ratios.
+- Prompt shortening is an available controller that optimizes for quality while simultaneously reducing total character count via constraints.
+- Results show that while optimized prompts may increase input tokens, they often significantly improve quality across various model tiers.
+- The output includes raw results showing how every individual sample scored against the chosen evaluation criteria for transparency.
+
+Architecture and Future Capabilities
+
+- The underlying architecture of APO is based on "Promptimus," which has outperformed several other optimization frameworks in research tests.
+- While currently focused on single-call prompt optimization, work is underway to support multi-agent workloads including tool calling capabilities next week.
+- Although APO is managed within the user's AWS account for security, there are workarounds discussed for using non-Bedrock or third-party models through external APIs or Lambda functions.

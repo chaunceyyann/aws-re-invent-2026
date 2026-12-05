@@ -1,0 +1,84 @@
+EC2 Mac Architecture and Management
+November 30, 2026
+
+Overview
+
+This session provides a technical deep dive into the architecture, management, and scaling of EC2 Mac instances for professional workloads.
+
+Infrastructure Details
+Kyle and Caitlin detailed the hardware and software specifications that differentiate EC2 Mac from other cloud offerings.
+*   Hardware: The service utilizes bare metal hosts, including Intel and Apple Silicon variants (such as M1, M2, and the latest M4 and M4 Pro).
+*   Nitro System: The AWS Nitro System offloads management, security, and networking (via ENA) from the host, allowing full access to the chip's neural engines and unified memory.
+*   Storage: New M4 instances include a 2TB directly attached Instance Store for high-performance scratch disk use cases.
+*   Software: Supported macOS versions include GoldenGate and Tahoe. Users manage the underlying OS under a shared responsibility model.
+*   Virtualization: While customers can run up to two VMs on a single host, the primary use case remains CI/CD pipelines and developer workloads.
+
+Management Workflows
+The discussion covered how to efficiently build, secure, and rotate Mac environments at scale.
+*   AMI Creation: Users can define dependencies using EC2 Image Builder for Mac or HashiCorp Packer. EC2 Image Builder is noted for having built-in testing capabilities.
+*   Security APIs: Caitlin explained two critical APIs: one for delegating volume ownership (required for macOS updates) and another for modifying System Integrity Protection (SIP) settings to control the TCC database remotely.
+*   Scrubbing and Rotation: To sanitize hosts, users can use scrubbing workflows or the faster "replace root volume" method. On M4 hardware, scrubbing can take approximately 25 minutes.
+*   Scaling: Auto Scaling Groups (ASGs) can be attached to Host Resource Groups to manage instance lifecycles and resiliency.
+
+Use Cases and Questions
+The participants addressed various industry applications and remaining technical uncertainties.
+*   Applications: Beyond CI/CD, users employ EC2 Mac for VDI via Amazon DCV, running macOS apps for testing, and developing AI agents that require access to tools like the Mac Keychain.
+*   Open Questions:
+  *   Is there an ETA for M5 instances?
+  *   Is there an API available to check availability for dedicated hosts?
+  *   Can a fully managed "easy button" service be developed to handle the entire Xcode signing process from input to signed IPA?
+
+Action Items
+
+- Relay the customer request for a simpler managed macOS-to-App-Store workflow to the product team as feedback.
+
+Outline
+
+Introduction and Session Overview
+
+- Kyle Kroll, a principal solutions architect on the EC2 Mac team, introduces the session.
+- Caitlin, a principal engineer, joins as a co-presenter.
+- The session is designed to be interactive, covering high-level topics followed by Q&A.
+- Upcoming Reinvent sessions include workshops on AI agents, CI/CD pipelines, and Apple Silicon.
+
+EC2 Mac History and Specifications
+
+- EC2 Mac launched with Intel Mac Mini in 2020 and introduced Apple Silicon M1 in 2021.
+- The current offering includes nine instance types across 13 AWS regions globally.
+- AWS provides bare metal hosts rather than managed virtualization for these workloads.
+- Customers can run up to two virtual machines on top of macOS.
+
+The Nitro System and AMIs
+
+- The Nitro system offloads management and security from the Apple Silicon to AWS.
+- Amazon Machine Images (AMIs) allow customers to prepackage dependencies for faster boot times.
+- Tools like EC2 Image Builder and HashiCorp Packer are used to create and manage AMIs.
+- Using AMIs helps avoid running time-consuming installers like Xcode or brew during runtime.
+
+Security and Management APIs
+
+- New APIs allow for remote delegation of volume ownership and modification of System Integrity Protection (SIP).
+- These APIs enable programmatic control over the TCC database to manage consent prompts.
+- Caitlin explains that these tools were instrumental in releasing macOS Sequoia (GoldenGate) in record time.
+- The SIP API allows administrators to configure specific settings for the boot volume.
+
+Scrubbing Workflows and Efficiency
+
+- Scrubbing sanitizes the Mac for new users but can take several hours.
+- Recent improvements on M4 and M4 Pro instances have reduced scrubbing time to approximately 25 minutes.
+- Alternatives to full scrubbing include replacing the root volume or using ephemeral VMs.
+- Running ephemeral VMs on top of a host can provide single-digit second launch times for builds.
+
+Use Cases and VDI Support
+
+- While primarily built for CI/CD, EC2 Mac is increasingly used for Virtual Desktop Infrastructure (VDI).
+- Amazon DCV is provided as a free graphic streaming application for EC2 users to support VDI.
+- Essential use cases include building and signing applications for iOS, macOS, VisionOS, and iPadOS.
+- Emerging use cases involve using AI agents that require a macOS environment for software development.
+
+Scaling and Auto Scaling Groups
+
+- AWS uses a shared responsibility model where customers manage the underlying OS.
+- Auto Scaling Groups (ASGs) manage instance lifecycles within Host Resource Groups.
+- ASGs are recommended for resiliency, such as automatically replacing instances that fail health checks.
+- Kyle Kroll advises against using auto-release features due to capacity constraints and SLA requirements.

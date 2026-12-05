@@ -1,0 +1,59 @@
+Agentic Architecture and Security
+November 30, 2026
+
+Overview
+
+The meeting detailed a highly secure, micro VM-based architecture designed to isolate user sessions and manage identity for agentic workflows.
+
+Architecture Design
+Oscar explained the shift from shared nodes to a dedicated micro VM model where every customer receives their own isolated environment. This approach ensures that even with 200,000 customers, execution is isolated to prevent spooling and maintain security.
+* Micro VM Isolation: Each session is created and destroyed upon completion; only thinking sessions and context are saved to S3.
+* Complexity Reduction: The team avoids using MCPs in favor of custom CLI tools that leverage the harness's existing training on Unix to communicate via computer language.
+* Scale Metrics: The system handles approximately 500 concurrent sessions per minute, 12,000 per hour, and roughly 1.7 million micro VMs per month, consuming about 100 million tokens daily.
+
+Identity Management
+The architecture utilizes a hybrid identity model to bridge machine-to-machine communication with human-centric agent actions. Instead of relying solely on AWS, the system uses JumpCloud as the primary identity provider.
+* Identity Propagation: When a message arrives via VAPI or WhatsApp, the system validates the runtime session through JumpCloud.
+* Token Exchange: The system mixes the agent's core identity with an internal STS token to allow the agent to work securely on behalf of the user.
+* Security Control: By using Agent Core Gateway and Agent Core Identity, the team can extract sensitive secrets from flows and implement deterministic governance around probabilistic agents.
+
+Infrastructure Components
+The technical stack is a "mix and match" approach rather than being fully locked into a single cloud provider's ecosystem.
+* Core Services: AWS Bedrock is used for inference, while AWS Runtime manages the micro VMs.
+* Governance Tools: Agent Core Policies provide temporal and conditional controls to limit agent capabilities.
+* Redesign Philosophy: The company is moving toward an "agentic company" structure where agents handle entire customer journeys, only escalating to humans when necessary.
+
+Outline
+
+Micro VM Architecture and Security
+
+- Oscar explains that the architecture assigns a unique micro VM to every individual user to ensure execution isolation.
+- This approach differs from previous models where a single node served multiple customers; now, 200,000 customers would require 200,000 micro VMs.
+- Memory is the only component shared between different services to maintain security and manage information from various channels.
+- The system avoids using MCPs in favor of custom CLI packages that allow the harness to communicate via standard Unix/computer language.
+
+Identity and Enterprise Integration
+
+- The architecture utilizes JumpCloud as the identity provider rather than relying solely on AWS.
+- Communication flows through channels like VAPI or WhatsApp before being validated against JumpCloud to ensure the runtime session is valid.
+- The system creates an internal JWT by mixing user identity with agent core identity to facilitate secure machine-to-machine interactions.
+- This method allows the company to identify exactly who is calling a service and what they are attempting to do, which is critical for security.
+
+Scale and Operational Metrics
+
+- The current infrastructure manages approximately 500 concurrent sessions per minute and 12,000 per hour.
+- On a monthly scale, the system handles roughly 1.7 million micro VM starts.
+- The architecture processes about 100 million tokens per day through its various flows.
+
+The Agentic Company Vision
+
+- Oscar describes an "agentic company" model where agents handle entire customer journeys instead of human processes.
+- Agents are designed to act autonomously but can request human assistance if necessary.
+- All inference is currently performed within AWS using Bedrock services while maintaining architectural flexibility for other providers.
+
+Agent Core Component Recap
+
+- Speaker 2 summarizes that Agent Core runtime enables self-contained compartments like micro VMs or EC2 instances to isolate sessions.
+- Agent Core Identity should be used to extract sensitive information like secrets from inside the agent's flow for better security.
+- Agent Core Gateway acts as a control mechanism to prevent unauthorized access or "side doors."
+- Deterministic governance via Agent Core policies must be placed around the probabilistic nature of the agent to ensure boundaries are maintained.

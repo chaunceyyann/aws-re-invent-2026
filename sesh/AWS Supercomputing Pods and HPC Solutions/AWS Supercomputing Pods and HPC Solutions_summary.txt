@@ -1,0 +1,82 @@
+AWS Supercomputing Pods and HPC Solutions
+December 04, 2026
+
+Overview
+
+AWS is introducing supercomputing pods to provide specialized, high-density hardware for the convergence of AI/SI and HPC workloads.
+
+Infrastructure Capabilities
+The presentation outlines a new concept called supercomputing pods, which utilize densely packed instances to minimize latency and optimize message passing between nodes. Unlike traditional centers that may require cannibalizing existing supercomputers for AI tasks, AWS offers a separation of purpose-built services.
+
+Key Hardware and Services:
+*   Instance Types: Includes general-purpose compute, HPC8a (overclocked 5 GHz CPUs), and large memory/fat nodes like the X8a EDZ.
+*   GPU Options: The P6b2 100 is optimized for FP64 arithmetic required in ModSim, while the P6b3 100 is architected specifically for AI and machine learning at scale.
+*   Storage: FSx for Lustre provides a managed high-performance parallel file system, alongside other options in the FSx family such as NetApp ONTAP and OpenZFS.
+*   Orchestration: AWS recommends using ParallelCluster, the Parallel Computing Service, or EKS, with a preference for the Slurm scheduler to match industry standards.
+
+Deployment Strategies
+AWS focuses on providing flexibility through hybrid models and specialized regional availability to accelerate "time to science."
+
+Hybrid and Government Support:
+*   Hybrid Model: The solution integrates with existing on-premises "instruments" via a redundant connection like Direct Connect, allowing customers to extend local capabilities into a VPC.
+*   Government Access: Pods are landing in government regions first, including GovCloud. This allows users to leverage services that are already FedRAMP certified or have cleared ATOs, avoiding lengthy authorization processes.
+
+How can customers best align their specific workload scaling requirements with these new pod form factors?
+
+Engagement Process
+To move from discovery to production, users are encouraged to coordinate through their account managers.
+
+Service Workflow:
+1.  Perform discovery regarding specific workloads and architectural mapping.
+2.  Execute a proof of concept (PoC) involving testing and benchmarking within the pods.
+3.  Conduct a total cost of ownership (TCO) analysis to validate savings against on-premises solutions before moving to production.
+
+The team led by Speaker 1 remains available to assist with technical guidance throughout this lifecycle.
+
+Action Items
+
+- Provide the presentation slides or meeting video to attendees who request them.
+- Connect attendees who do not know their account representative with the appropriate account team contact.
+- Conduct customer discovery to understand workloads and recommend an appropriate supercomputing-pod architecture.
+- Work with customers on a proof of concept, including testing and benchmarking the supercomputing pods and their integration with related services.
+- Prepare a total-cost-of-ownership analysis for the proposed supercomputing-pod solution.
+
+Outline
+
+Convergence of AI and HPC
+
+- The industry is seeing a convergence of AI/SI (Scientific Intelligence) and High-Performance Computing (HPC).
+- AWS offers a unique value proposition by providing purpose-built services for both rather than forcing customers to cannibalize existing supercomputers.
+- Workflows may require switching instance types, such as using GPUs for inference and standard CPUs or large memory "fat nodes" for validation.
+
+Supercomputing Pods Concept
+
+- Supercomputing pods are a new method for landing capacity in specific regions through densely packed instances.
+- Dense packing helps minimize latency by reducing the physical distance for message transmission between instances.
+- These pods allow for a mixture of different CPU, GPU, and other instance types to match specific workloads.
+- Current form factors include general-purpose compute, HPC8a nodes, large memory nodes with 5 GHz overclocked CPUs, and specialized GPUs like the p6b2 100 for FP64 arithmetic or the p6b3 100 for machine learning.
+
+Architecting an HPC Cluster
+
+- A successful supercomputing cluster requires integrating compute, networking, storage, and scheduling.
+- FSX for Lustre is highlighted as a fully managed high-performance parallel file system that allows concurrent data access across all nodes.
+- Other storage options in the FSX family include NetApp ONTAP and OpenZFS.
+- For orchestration, AWS recommends using Parallel Cluster or Parallel Computing Service because they support the Slurm scheduler favored by the industry.
+
+Hybrid Cloud Strategy
+
+- AWS recognizes that customers have existing on-premises HPC clusters which they refer to as "instruments."
+- The proposed model is hybrid, allowing customers to use their current systems while expanding capabilities into the cloud.
+- This approach does not force customers out of on-premises environments but rather extends capabilities through solutions like Direct Connect.
+
+Government Region Benefits
+
+- Supercomputing pods are being deployed in government regions such as GovCloud first.
+- Using services in these regions can save significant time because AWS manages the burden of FedRAMP certification and ATO processes.
+- The goal is to reduce "time to science" by removing administrative hurdles that typically delay researchers from starting work.
+
+Engagement and Deployment Process
+
+- Customers should start by reaching out to their account manager to begin discovery sessions regarding workloads and architecture.
+- AWS offers assistance with proof of concept testing, benchmarking, and total cost of ownership analysis to ensure transparency.
+- After successful testing and cost verification, customers can move into full production environments.

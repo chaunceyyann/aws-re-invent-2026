@@ -1,0 +1,86 @@
+Introduction to Network Security Manager
+December 04, 2026
+
+Overview
+
+The meeting introduces Network Security Manager (NSM) as the successor to Firewall Manager (FMS), detailing its new hierarchical policy structure and deployment models.
+
+Product Overview
+Speaker 1 and Yan explain that security relies on people, process, and technology. While Firewall Manager utilized a monolithic policy structure that led to thousands of unmanageable policies, Network Security Manager decomposes these into three distinct logical resources:
+*   Policy: Defines inspection rules (match conditions and actions) and configuration rules (logging and certificates).
+*   Scope: Uses AND/OR/NOT logic to target account IDs, organizational units, resource types, or tags.
+*   Deployment: The mechanism that connects policies to specific scopes for execution.
+
+Yan notes that while the current demo focuses on WAF, the tool will eventually support other firewall types including an automated internet firewall mode, security groups, and network firewalls.
+
+Operational Models
+The presenters outline two primary methods for designing security architectures within NSM:
+*   Template Model: Users package reusable rules into templates, allowing for version control and pinning specific versions in production to ensure stability.
+*   Policy Merge Model: This allows different business units to combine a global "golden image" or common rule set with localized exceptions or tech-stack-specific rules via priority levels.
+
+Yan emphasizes that the tool supports "Retrofit," which makes it compatible with Infrastructure as Code (IaC) tools like Terraform or CloudFormation. This prevents drift because it updates only a specific section of the resource not managed by the customer's original code.
+
+Implementation Details
+During the Q&A session involving Speaker 4, several technical constraints and roadmaps were clarified:
+*   Cross-region support is currently unavailable but is a stated goal for next year.
+*   Deterministic results are guaranteed through unique policy priorities; however, overlapping priorities are prevented during configuration.
+*   Feature parity between downstream firewalls and NSM is managed with an internal two-week SLA once a feature launches.
+
+Regarding the transition from Firewall Manager, Speaker 1 confirmed that FMS is in maintenance mode. Although a native migration tool has not yet shipped, it is planned to allow users to iteratively move policies into a "draft mode" within NSM rather than performing a bulk migration.
+
+Will there be specific guidance on managing high volumes of application-specific exceptions using labels? Is there a timeline for when regional support will be officially released?
+
+Outline
+
+Introduction to Security Fundamentals
+
+- Speaker 1 introduces the core components of security as people, process, and technology.
+- The presentation identifies various roles including cloud architects, security managers, network admins, and app developers.
+- Speaker 1 notes that small groups of one to five people often handle security for cloud-based organizations.
+
+Security Process Maturity Levels
+
+- The discussion categorizes organizations into three levels: ad hoc environments, semi-documented processes, and fully implemented frameworks like NIST CSF.
+- Many organizations currently operate in an ad hoc or semi-documentation state where processes may erode over time.
+
+Network Security Manager Overview
+
+- Network Security Manager is introduced as the successor to Firewall Manager.
+- The tool aims to provide always-on, scalable security by automatically detecting new assets and applying policies.
+- It ensures consistent security by maintaining a "golden image" and automatically correcting configuration drifts or unauthorized changes.
+
+Decomposing Monolithic Policy Structures
+
+- Speaker 1 explains that the old Firewall Manager used a monolithic policy structure that was difficult to manage at scale.
+- Network Security Manager decomposes policies into three distinct areas: policy (inspection rules), scope (where it applies), and deployment (the action).
+- This hierarchical structure allows for reusable rules and templates, such as common logging destinations or embargoed country lists.
+
+Collaborative Policy Design Models
+
+- The design process involves different stakeholders like app devs, web designers, and governance groups contributing specific rules or templates.
+- Two main management models are presented: a template-driven approach and a policy merge model.
+- The template model uses pre-packaged rules in a specific order, while the merge model combines multiple policies based on priority.
+
+Deep Dive Into Logical Resources
+
+- Speaker 3 details five logical resources including rules, templates, policies, scopes, and deployments.
+- Rules define traffic inspection via WAF or other firewall types; templates package these rules for reuse.
+- Scopes use AND/OR/NOT logic to target specific accounts, organizational units (OUs), or resource tags with built-in configuration choices.
+
+WAF Implementation Best Practices
+
+- Using WAF as a primary example, the speakers recommend following a specific order for rule sets to maximize effectiveness.
+- A recommended sequence includes AWS managed rules like OWASP Top 10 followed by IP reputation and custom threat intelligence rules.
+- The system supports using labels in WAF to allow for complex logic and application-specific exceptions without breaking global standards.
+
+Demonstration of Management Approaches
+
+- Speaker 3 demonstrates how the policy merge approach allows central teams to roll out protections like PHP shell protection across thousands of endpoints rapidly.
+- In the template model demo, users can version control their setups by pinning production to a stable version while testing new updates in non-production environments.
+- Both models offer automated rollbacks if a new deployment causes application timeouts or performance issues.
+
+Q&A and Future Roadmap Discussion
+
+- Users asked about handling prioritization clashes; Speaker 3 clarified that each policy must have a unique priority number within its scope.
+- Regarding regionality, Speaker 1 admitted cross-region support is not yet native but is an active goal for next year's roadmap.
+- Speakers confirmed that Network Security Manager will eventually replace Firewall Manager due to its improved feature parity and scalability support for all firewall types.
