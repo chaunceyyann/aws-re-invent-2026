@@ -1,7 +1,14 @@
 # AIM452 — Build long-running agents that persist for days on AgentCore
 
 **Level:** 400 – Expert
+**Type:** Chalk talk
+**Topic:** Artificial Intelligence
 **Event:** AWS re:Invent 2026, November 30 – December 4, Las Vegas
+**When:** Thursday, December 3, 2026, 2:30 PM Pacific, 60 minutes
+**Where:** MGM Grand, Level 1, Boulevard 167
+**Speakers:** Prasanna Sridharan, Dheeraj Hegde
+
+From the app on Sunday, November 29, 2026, at 9:15 PM Pacific: the session was in Favorites, seats were full, and walk-up seating was still possible. The catalog lists this as AIM452, the same title, room, and Thursday slot.
 
 > Most agents handle a single request and forget everything. Production workloads are different — an incident investigation spans hours, a document review takes days, a customer onboarding stretches across weeks. These agents need to persist state, survive restarts, and pick up exactly where they left off. This session covers how to build long-running agents on Amazon Bedrock AgentCore using Runtime for durable execution and Memory for cross-session context. Learn checkpointing patterns, human-in-the-loop pause and resume, and cost strategies that keep idle agents from burning through your budget.
 
