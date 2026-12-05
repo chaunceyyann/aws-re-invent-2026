@@ -30,6 +30,10 @@ How this notebook is researched and filed: [.cursor/rules/reinvent-notes.mdc](./
 
 - [Research backlog (`event-info/poi.md`)](./event-info/poi.md) — missed sessions and topics queued for later research.
 
+## Launches
+
+- [AWS Lambda Web Functions — HTTP-native serverless hosting](./event-info/lambda-web-functions.md). Node.js 24 Arm64 HTTP servers on Lambda with 1–128 concurrent requests/env, active CPU billing, built-in multi-Region routing, and CloudFront OAC.
+
 ## Links
 
 - [Event catalog](https://registration.awsevents.com/flow/awsevents/reinvent2026/eventcatalog/page/eventcatalog)
