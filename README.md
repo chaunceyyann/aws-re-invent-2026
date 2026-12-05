@@ -1,8 +1,23 @@
 # AWS re:Invent 2026
 
-Notes for AWS re:Invent 2026 (November 30 – December 4, Las Vegas).
+Notes from AWS re:Invent 2026 (November 30 – December 4, Las Vegas). Each session note has the recording, a short summary, the transcript, and photos of the slides set next to the part of the talk they came from.
 
 ## Sessions
+
+### November 30
+
+- [Advanced Prompt Optimization on Bedrock](<./sesh/Advanced Prompt Optimization on Bedrock/Advanced Prompt Optimization on Bedrock.md>). Chalk talk on Bedrock Advanced Prompt Optimization: scoring a prompt, rewriting it, and comparing up to five models on your own data.
+- [EC2 Mac Architecture and Management](<./sesh/EC2 Mac Architecture and Management/EC2 Mac Architecture and Management.md>). Bare-metal Mac hosts, Nitro, image building, SIP and scrubbing, and running a fleet.
+- [Building Provably Zero Trust Agents](<./sesh/Building Provably Zero Trust Agents/Building Provably Zero Trust Agents.md>). Workshop on neurosymbolic checks and Dogwood policies for an insurance underwriting agent.
+- [Agentic Architecture and Security](<./sesh/Agentic Architecture and Security/Agentic Architecture and Security.md>). One microVM per customer, JumpCloud identity, and AgentCore gateway and policies.
+
+### December 4
+
+- [AWS Supercomputing Pods and HPC Solutions](<./sesh/AWS Supercomputing Pods and HPC Solutions/AWS Supercomputing Pods and HPC Solutions.md>). Dense pods for scientific intelligence and HPC, FSx for Lustre, Slurm, and a hybrid path into GovCloud.
+- [Introduction to Network Security Manager](<./sesh/Introduction to Network Security Manager/Introduction to Network Security Manager.md>). The Firewall Manager successor: rules, scopes, deployments, templates, and policy merge, demoed on WAF.
+- [Post-Quantum Cryptography Migration Guide](<./sesh/Post-Quantum Cryptography Migration Guide/Post-Quantum Cryptography Migration Guide.md>). A migration framework, crypto agility, and DXC's Crypto Resilience system on AWS.
+
+### From the catalog
 
 - [AIM452 — Build long-running agents that persist for days on AgentCore](./event-info/AIM452-long-running-agents.md). Level 400. Study notes from the public AgentCore docs the session abstract describes. The talk itself is not published yet.
 
