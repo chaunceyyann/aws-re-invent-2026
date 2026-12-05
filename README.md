@@ -26,6 +26,10 @@ Notes from AWS re:Invent 2026 (November 30 – December 4, Las Vegas). Each sess
 
 How this notebook is researched and filed: [.cursor/rules/reinvent-notes.mdc](./.cursor/rules/reinvent-notes.mdc). The AIM452 note is the style reference.
 
+## Points of interest
+
+- [Research backlog (`event-info/poi.md`)](./event-info/poi.md) — missed sessions and topics queued for later research.
+
 ## Links
 
 - [Event catalog](https://registration.awsevents.com/flow/awsevents/reinvent2026/eventcatalog/page/eventcatalog)
